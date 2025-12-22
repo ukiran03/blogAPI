@@ -53,6 +53,7 @@ INSERT INTO post_tags (post_id, tag_id) VALUES
 
 
 -- Verify
+-- Show table
 SELECT
     p.id,
     p.title,
@@ -62,10 +63,35 @@ LEFT JOIN post_tags pt ON p.id = pt.post_id
 LEFT JOIN tags t ON pt.tag_id = t.id
 GROUP BY p.id;
 
+-- Get a single article
+SELECT
+    p.id,
+    p.title,
+    p.content,
+    p.created_at
+    GROUP_CONCAT(t.name SEPARATOR ', ') AS tags
+FROM posts p
+LEFT JOIN post_tags pt ON p.id = pt.post_id
+LEFT JOIN tags t ON pt.tag_id = t.id
+WHERE p.id = 1
+GROUP BY p.id;
+
+-- Get latest 10 articles
+SELECT
+  p.id,
+  p.title,
+  p.content,
+  p.created_at,
+  GROUP_CONCAT(t.name SEPARATOR ', ') AS tags
+FROM posts p
+LEFT JOIN post_tags pt ON p.id = pt.post_id
+LEFT JOIN tags t ON pt.tag_id = t.id  -- Fixed: pt.tag_id instead of p.tag_id
+GROUP BY p.id
+ORDER BY p.created_at DESC             -- Better: order by actual time
+LIMIT 10;
 
 -- Creating a new user, project agnostic --
 CREATE USER 'web'@'localhost';
 ALTER USER 'web'@'localhost' IDENTIFIED BY 'web';
-
 -- Privileges for this database --
 GRANT SELECT, INSERT, UPDATE, DELETE ON blogapi.* TO 'web'@'localhost';

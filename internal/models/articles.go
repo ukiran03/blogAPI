@@ -2,6 +2,7 @@ package models
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -100,9 +101,64 @@ func (m *ArticlesModel) Insert(title, content string, tags []string) (int, error
 }
 
 func (m *ArticlesModel) Get(id int) (Article, error) {
-	return Article{}, nil
+	var tagsString sql.NullString
+	var a Article
+	stmt := `SELECT p.id, p.title, p.content, p.created_at,
+	GROUP_CONCAT(t.name SEPARATOR ', ') AS tags FROM posts p
+	LEFT JOIN post_tags pt ON p.id = pt.post_id
+	LEFT JOIN tags t ON pt.tag_id = t.id
+	WHERE p.id = ? GROUP BY p.id`
+
+	row := m.DB.QueryRow(stmt, id)
+
+	err := row.Scan(&a.ID, &a.Title, &a.Content, &a.Created, &tagsString)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return Article{}, ErrNoRecord
+		} else {
+			return Article{}, err
+		}
+	}
+
+	if tagsString.Valid && tagsString.String != "" {
+		a.Tags = strings.Split(tagsString.String, ", ")
+	} else {
+		a.Tags = []string{}
+	}
+
+	return a, nil
 }
 
 func (m *ArticlesModel) Latest() ([]Article, error) {
-	return nil, nil
+	stmt := `SELECT p.id, p.title, p.content, p.created_at,
+	GROUP_CONCAT(t.name SEPARATOR ', ') AS tags FROM posts p
+	LEFT JOIN post_tags pt ON p.id = pt.post_id
+	LEFT JOIN tags t ON pt.tag_id = t.id
+	GROUP BY p.id ORDER BY p.created_at DESC LIMIT 10`
+
+	rows, err := m.DB.Query(stmt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var articles []Article
+	for rows.Next() {
+		var a Article
+		var tagsString sql.NullString
+		err := rows.Scan(&a.ID, &a.Title, &a.Content, &a.Created, &tagsString)
+		if err != nil {
+			return nil, err
+		}
+		if tagsString.Valid && tagsString.String != "" {
+			a.Tags = strings.Split(tagsString.String, ", ")
+		} else {
+			a.Tags = []string{}
+		}
+		articles = append(articles, a)
+	}
+	if err = rows.Err(); err != nil {
+		return nil, err
+	}
+	return articles, nil
 }
