@@ -1,0 +1,71 @@
+-- Create a new UTF-8 `snippetbox` database.
+CREATE DATABASE blogapi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Switch to using the `snippetbox` database
+USE blogapi;
+
+
+-- 1. Create the Posts table
+CREATE TABLE posts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    content TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO posts (title, content) VALUES
+('Understanding SQL Joins', 'Learning about many-to-many relationships...'),
+('Morning Coffee Routine', 'The secret to a good start is the bean quality...'),
+('Feeling Empty', 'Today I am feeling empty/alone as always...');
+
+-- 2. Create the Tags table
+-- 'name' is unique to prevent duplicate tags
+CREATE TABLE tags (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) UNIQUE NOT NULL
+);
+
+INSERT INTO tags (name) VALUES
+('Technology'),
+('Life'),
+('Status');
+
+
+-- 3. Create the Join Table (Post_Tags)
+-- Using a three-table (Many-To-Many) pattern
+CREATE TABLE post_tags (
+    post_id INT NOT NULL,
+    tag_id INT NOT NULL,
+    PRIMARY KEY (post_id, tag_id),
+    FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+);
+
+INSERT INTO post_tags (post_id, tag_id) VALUES
+-- Links for Post 1
+(1, 1),
+(1, 3),
+-- Links for Post 2
+(2, 2),
+-- Links for Post 3
+(3, 2),
+(3, 3);
+
+
+-- Verify
+SELECT
+    p.id,
+    p.title,
+    GROUP_CONCAT(t.name SEPARATOR ', ') AS tags
+FROM posts p
+LEFT JOIN post_tags pt ON p.id = pt.post_id
+LEFT JOIN tags t ON pt.tag_id = t.id
+GROUP BY p.id;
+
+
+-- Creating a new user, project agnostic --
+CREATE USER 'web'@'localhost';
+ALTER USER 'web'@'localhost' IDENTIFIED BY 'web';
+
+-- Privileges for this database --
+GRANT SELECT, INSERT, UPDATE, DELETE ON blogapi.* TO 'web'@'localhost';

@@ -1,0 +1,92 @@
+package models
+
+import (
+	"fmt"
+	"strings"
+)
+
+func (m *ArticlesModel) InsertGPT(title, content string, tags []string) (int, error) {
+	// 1. Start a transaction
+	tx, err := m.DB.Begin()
+	if err != nil {
+		return 0, err
+	}
+	// Defer a rollback. If Commit() is called, this does nothing.
+	// If we return early due to an error, this cleans up the failed attempt.
+	defer tx.Rollback()
+
+	/* Insert into "posts" table */
+	stmt := `INSERT INTO posts (title, content) VALUES(?, ?)`
+	result, err := tx.Exec(stmt, title, content)
+	if err != nil {
+		return 0, err
+	}
+	postId, err := result.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+
+	if len(tags) > 0 {
+		/* Insert into "tags" table */
+		placeholders := make([]string, len(tags))
+		tagValues := make([]interface{}, len(tags))
+		for i, tag := range tags {
+			placeholders[i] = "(?)"
+			tagValues[i] = tag
+		}
+
+		insertTagsStmt := fmt.Sprintf(
+			"INSERT IGNORE INTO tags (name) VALUES %s",
+			strings.Join(placeholders, ","),
+		)
+		if _, err := tx.Exec(insertTagsStmt, tagValues...); err != nil {
+			return 0, err
+		}
+
+		/* SELECT from tags to get their Ids */
+		// We can reuse the same tagValues slice here
+		selectStmt := fmt.Sprintf(
+			"SELECT name, id FROM tags WHERE name IN (%s)",
+			strings.Join(placeholders, ","),
+		)
+		// Note: we replace "(?)" with "?" for the SELECT IN clause
+		selectStmt = strings.ReplaceAll(selectStmt, "(?)", "?")
+
+		rows, err := tx.Query(selectStmt, tagValues...)
+		if err != nil {
+			return 0, err
+		}
+		defer rows.Close()
+
+		/* Insert into "post_tags" table */
+		ptPlaceholders := make([]string, 0, len(tags))
+		ptValues := make([]interface{}, 0, len(tags)*2)
+
+		for rows.Next() {
+			var name string
+			var id int64
+			if err := rows.Scan(&name, &id); err != nil {
+				return 0, err
+			}
+			ptPlaceholders = append(ptPlaceholders, "(?, ?)")
+			ptValues = append(ptValues, postId, id)
+		}
+
+		if len(ptValues) > 0 {
+			insertPTStmt := fmt.Sprintf(
+				"INSERT IGNORE INTO post_tags (post_id, tag_id) VALUES %s",
+				strings.Join(ptPlaceholders, ","),
+			)
+			if _, err := tx.Exec(insertPTStmt, ptValues...); err != nil {
+				return 0, err
+			}
+		}
+	}
+
+	// 2. Commit the transaction
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+
+	return int(postId), nil
+}
