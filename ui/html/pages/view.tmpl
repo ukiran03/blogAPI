@@ -1,0 +1,18 @@
+{{ define "title" }}Article #{{ .Article.ID }}{{ end }}
+
+{{ define "main" }}
+<div class="snippet">
+  <div class="metadata">
+    <strong>{{ .Article.Title }}</strong>
+    <span>
+      {{ range $tag := .Article.Tags }}
+        #{{ $tag }}
+      {{ end }}
+    </span>
+  </div>
+  <pre><code>{{ .Article.Content }}</code></pre>
+  <div class="metadata">
+    <time>Created: {{ .Article.Created | humanDate  }}</time>
+  </div>
+</div>
+{{ end }}

@@ -16,29 +16,16 @@ func (app *application) home(w http.ResponseWriter, r *http.Request) {
 		app.serverError(w, r, err)
 		return
 	}
-	for _, article := range articles {
-		fmt.Fprintf(w, "%+v\n", article)
-	}
-	// files := []string{
-	// 	"./ui/html/pages/home.tmpl",
-	// 	"./ui/html/base.tmpl",
-	// }
 
-	// ts, err := template.ParseFiles(files...)
-	// if err != nil {
-	// 	app.serverError(w, r, err)
-	// 	return
-	// }
-
-	// err = ts.ExecuteTemplate(w, "base", nil)
-	// if err != nil {
-	// 	app.serverError(w, r, err)
-	// }
+	app.render(w, r, http.StatusOK, "home.tmpl", templateData{
+		Articles: articles,
+	})
 }
 
 func (app *application) createArticle(w http.ResponseWriter, r *http.Request) {
 	title := "Learning Backends"
-	content := "By reading Alex's Let's Go Books, and doing projects recommended roadmap.sh 20 Backend Project ideas"
+	content := `By reading Alex's Let's Go Books, and doing projects\n
+                recommended by roadmap.sh, 20 Backend Project ideas to Pro`
 	tags := []string{"Technology", "Status"}
 
 	id, err := app.articles.Insert(title, content, tags)
@@ -63,7 +50,10 @@ func (app *application) getArticle(w http.ResponseWriter, r *http.Request) {
 			app.serverError(w, r, err)
 		}
 	}
-	fmt.Fprintf(w, "%+v", article)
+
+	app.render(w, r, http.StatusOK, "view.tmpl", templateData{
+		Article: article,
+	})
 }
 
 func (app *application) updateArticle(w http.ResponseWriter, r *http.Request) {

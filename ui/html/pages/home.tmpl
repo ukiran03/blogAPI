@@ -2,5 +2,26 @@
 
 {{ define "main" }}
   <h2>Latest Articles</h2>
+  {{ if .Articles }}
+  <table>
+    <tr>
+      <th>Title</th>
+      <th>Created</th>
+      <th>Tags</th>
+    </tr>
+    {{ range .Articles }}
+    <tr>
+      <td><a href="/articles/{{ .ID }}">{{ .Title }}</a></td>
+      <td>{{ .Created | humanDate }}</td>
+      <td>
+        {{ range $tag := .Tags }}
+        #{{ $tag }}
+        {{ end }}
+      </td>
+    </tr>
+    {{ end }}
+  </table>
+  {{ else }}
   <p>There's nothing to see here yet!</p>
+  {{ end }}
 {{ end }}

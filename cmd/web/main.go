@@ -6,14 +6,16 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"text/template"
 
 	"blogAPI.ukiran03/internal/models"
 	_ "github.com/go-sql-driver/mysql"
 )
 
 type application struct {
-	logger   *slog.Logger          // logging layer
-	articles *models.ArticlesModel // data access layer
+	logger        *slog.Logger          // logging layer
+	articles      *models.ArticlesModel // data access layer
+	templateCache map[string]*template.Template
 }
 
 func main() {
@@ -34,9 +36,16 @@ func main() {
 	}
 	defer db.Close()
 
+	templateCache, err := newTemplateCache()
+	if err != nil {
+		logger.Error(err.Error())
+		os.Exit(1)
+	}
+
 	app := &application{
-		logger:   logger,
-		articles: &models.ArticlesModel{DB: db},
+		logger:        logger,
+		articles:      &models.ArticlesModel{DB: db},
+		templateCache: templateCache,
 	}
 
 	logger.Info("starting server", slog.String("addr", *addr))

@@ -66,12 +66,6 @@ textarea, input:not([type="submit"]) {
     font-family: "Ubuntu Mono", monospace;
 }
 
-
-textarea, input:not([type="submit"]) {
-    font-size: 18px;
-    font-family: "Ubuntu Mono", monospace;
-}
-
 header {
     background-image: -webkit-linear-gradient(left, #d1d8df, #d1d8df 25%, #e6d3ed 25%, #e6d3ed 35%, #d1e9f7 35%, #d1e9f7 45%, #e0f5d6 45%, #e0f5d6 55%, #ffedc2 55%, #ffedc2 65%, #fae1cc 65%, #fae1cc 75%, #fad9d6 85%, #fad9d6 85%, #f4d5d2 85%, #f4d5d2 100%);
     background-image: -moz-linear-gradient(left, #d1d8df, #d1d8df 25%, #e6d3ed 25%, #e6d3ed 35%, #d1e9f7 35%, #d1e9f7 45%, #e0f5d6 45%, #e0f5d6 55%, #ffedc2 55%, #ffedc2 65%, #fae1cc 65%, #fae1cc 75%, #fad9d6 85%, #fad9d6 85%, #f4d5d2 85%, #f4d5d2 100%);
