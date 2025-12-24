@@ -1,0 +1,25 @@
+{{ define "title" }}Create a New Article{{ end }}
+
+{{ define "main" }}
+<form action="/articles/create" method="POST">
+  <div>
+    <label for="">Title:</label>
+    {{ with .Form.FieldErrors.title }}
+       <label class="error" for="">{{ . }}</label>
+    {{ end }}
+    <input name="title" type="text" value="{{ .Form.Title }}"/>
+    <label for="tags-input">Tags:</label>
+    <input id="tags-input" name="tags" type="text" value="{{ .Form.TagString }}"/>
+  </div>
+  <div>
+    <label for="">Content:</label>
+    {{ with .Form.FieldErrors.content }}
+       <label class="error" for="">{{ . }}</label>
+    {{ end }}
+    <textarea cols="30" id="" name="content" rows="10">{{ .Form.Content }}</textarea>
+  </div>
+  <div>
+    <input name="" type="submit" value="Publish Article"/>
+  </div>
+</form>
+{{ end }}

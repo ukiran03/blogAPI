@@ -32,7 +32,7 @@ func (app *application) render(
 	r *http.Request,
 	status int,
 	page string,
-	data templateData,
+	data templateSetData,
 ) {
 	ts, ok := app.templateCache[page]
 	if !ok {

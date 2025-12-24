@@ -11,7 +11,7 @@
     </tr>
     {{ range .Articles }}
     <tr>
-      <td><a href="/articles/{{ .ID }}">{{ .Title }}</a></td>
+      <td><a href="/articles/view/{{ .ID }}">{{ .Title }}</a></td>
       <td>{{ .Created | humanDate }}</td>
       <td>
         {{ range $tag := .Tags }}
