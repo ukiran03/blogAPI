@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 
 	"blogAPI.ukiran03/internal/models"
+	"blogAPI.ukiran03/internal/validator"
 )
 
 // listArticles
@@ -24,13 +24,6 @@ func (app *application) home(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-type articleCreateForm struct {
-	Title       string
-	Content     string
-	TagString   string
-	FieldErrors map[string]string
-}
-
 func (app *application) createArticle(w http.ResponseWriter, r *http.Request) {
 	data := app.newTemplateSetData(r)
 
@@ -42,30 +35,30 @@ func (app *application) createArticle(w http.ResponseWriter, r *http.Request) {
 	app.render(w, r, http.StatusOK, "create.tmpl", data)
 }
 
+type articleCreateForm struct {
+	Title               string `form:"title"`
+	Content             string `form:"content"`
+	TagString           string `form:"tags"`
+	validator.Validator `form:"-"`
+}
+
 func (app *application) createArticlePost(w http.ResponseWriter, r *http.Request) {
-	err := r.ParseForm()
+	var form articleCreateForm
+
+	err := app.decodePostForm(&form, r)
 	if err != nil {
 		app.clientError(w, http.StatusBadRequest)
 		return
 	}
 
-	form := articleCreateForm{
-		Title:       r.PostForm.Get("title"),
-		Content:     r.PostForm.Get("content"),
-		TagString:   r.PostForm.Get("tags"),
-		FieldErrors: map[string]string{},
-	}
+	form.CheckField(validator.NotBlank(form.Title),
+		"title", "This field cannot be blank")
+	form.CheckField(validator.MaxChars(form.Title, 100),
+		"title", "This field cannot be more than 100 chars long")
+	form.CheckField(validator.NotBlank(form.Content),
+		"content", "This field cannot be blank")
 
-	if strings.TrimSpace(form.Title) == "" {
-		form.FieldErrors["title"] = "This field cannot be blank"
-	} else if utf8.RuneCountInString(form.Title) > 100 {
-		form.FieldErrors["title"] = "This field cannot be more than 100 chars long"
-	}
-	if strings.TrimSpace(form.Content) == "" {
-		form.FieldErrors["content"] = "This field cannot be blank"
-	}
-
-	if len(form.FieldErrors) > 0 {
+	if !form.Valid() {
 		data := app.newTemplateSetData(r)
 		data.Form = form
 		app.render(w, r, http.StatusUnprocessableEntity, "create.tmpl", data)
