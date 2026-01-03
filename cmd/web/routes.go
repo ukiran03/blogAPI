@@ -12,10 +12,12 @@ func (app *application) routes() http.Handler {
 	fileServer := http.FileServer(http.Dir("./ui/static"))
 	mux.Handle("GET /static/", http.StripPrefix("/static", fileServer))
 
-	mux.HandleFunc("GET /{$}", app.home)
-	mux.HandleFunc("GET /articles/view/{id}", app.getArticle)
-	mux.HandleFunc("GET /articles/create", app.createArticle)
-	mux.HandleFunc("POST /articles/create", app.createArticlePost)
+	dynamic := alice.New(app.sessionManager.LoadAndSave)
+
+	mux.Handle("GET /{$}", dynamic.ThenFunc(app.home))
+	mux.Handle("GET /articles/view/{id}", dynamic.ThenFunc(app.viewArticle))
+	mux.Handle("GET /articles/create", dynamic.ThenFunc(app.createArticle))
+	mux.Handle("POST /articles/create", dynamic.ThenFunc(app.createArticlePost))
 
 	// mux.HandleFunc("PUT /articles/{id}", app.updateArticle) // Update (Full)
 	// mux.HandleFunc("DELETE /articles/{id}", app.deleteArticle) // Delete

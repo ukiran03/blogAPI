@@ -5,9 +5,17 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/go-playground/form/v4"
 )
+
+func (app *application) newTemplateSetData(r *http.Request) templateSetData {
+	return templateSetData{
+		CurrentYear: time.Now().Year(),
+		Flash:       app.sessionManager.PopString(r.Context(), "flash"),
+	}
+}
 
 func (app *application) serverError(
 	w http.ResponseWriter,

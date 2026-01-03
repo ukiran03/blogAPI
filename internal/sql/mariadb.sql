@@ -1,7 +1,7 @@
 -- Create a new UTF-8 `snippetbox` database.
 CREATE DATABASE blogapi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- Switch to using the `snippetbox` database
+-- Switch to using the `blogapi` database
 USE blogapi;
 
 
@@ -95,3 +95,11 @@ CREATE USER 'web'@'localhost';
 ALTER USER 'web'@'localhost' IDENTIFIED BY 'web';
 -- Privileges for this database --
 GRANT SELECT, INSERT, UPDATE, DELETE ON blogapi.* TO 'web'@'localhost';
+
+
+-- How to delete a post
+SELECT id, title FROM posts;
+select id, title from posts where title = 'Checking Session Management';
+-- 6 to 13
+delete from posts where id in (6, 7, 8, 9, 10, 11, 12, 13);
+-- Resume from here.

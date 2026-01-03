@@ -1,9 +1,8 @@
 package main
 
 import (
-	"net/http"
+	"html/template"
 	"path/filepath"
-	"text/template"
 	"time"
 
 	"blogAPI.ukiran03/internal/models"
@@ -14,12 +13,7 @@ type templateSetData struct {
 	Article     models.Article
 	Articles    []models.Article
 	Form        any
-}
-
-func (app *application) newTemplateSetData(r *http.Request) templateSetData {
-	return templateSetData{
-		CurrentYear: time.Now().Year(),
-	}
+	Flash       string
 }
 
 func humanDate(t time.Time) string {

@@ -76,10 +76,11 @@ func (app *application) createArticlePost(w http.ResponseWriter, r *http.Request
 		app.serverError(w, r, err)
 		return
 	}
-	http.Redirect(w, r, fmt.Sprintf("/articles/%d", id), http.StatusSeeOther)
+	app.sessionManager.Put(r.Context(), "flash", "Snippet successfully created!")
+	http.Redirect(w, r, fmt.Sprintf("/articles/view/%d", id), http.StatusSeeOther)
 }
 
-func (app *application) getArticle(w http.ResponseWriter, r *http.Request) {
+func (app *application) viewArticle(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil || id < 1 {
 		http.NotFound(w, r)
@@ -94,9 +95,9 @@ func (app *application) getArticle(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	app.render(w, r, http.StatusOK, "view.tmpl", templateSetData{
-		Article: article,
-	})
+	data := app.newTemplateSetData(r)
+	data.Article = article
+	app.render(w, r, http.StatusOK, "view.tmpl", data)
 }
 
 func (app *application) updateArticle(w http.ResponseWriter, r *http.Request) {
